@@ -127,7 +127,8 @@ int Max7219Matrix::show( const matrix_frame_t& frame )
     {
         // On these modules the chip next to DIN drives the rightmost block,
         // so the first pair sent (furthest chip) is the leftmost block.
-        // Bit 0 of a row is the block's leftmost LED.
+        // Bit 7 of a row is the block's leftmost LED and bit 0 its
+        // rightmost, as seen on the 4-in-1 module itself.
         for( uint16_t block = 0; block < m_modules; block++ )
         {
             uint8_t row = 0;
@@ -145,7 +146,7 @@ int Max7219Matrix::show( const matrix_frame_t& frame )
 #endif
                 if( ( column & mask ) != 0U )
                 {
-                    row |= static_cast<uint8_t>( 1U << c );
+                    row |= static_cast<uint8_t>( 1U << ( MAX7219_SIZE - 1U - c ) );
                 }
             }
             m_tx[block * 2U] = static_cast<uint8_t>( MAX7219_REG_ROW0 + y );
