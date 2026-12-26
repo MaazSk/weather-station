@@ -42,6 +42,7 @@ constexpr uint8_t MAX7219_NO_DECODE = 0x00;     // each bit drives one LED
 constexpr uint8_t MAX7219_SCAN_ALL_ROWS = 0x07; // scan rows 0 to 7
 constexpr uint8_t MAX7219_NORMAL_OPERATION = 0x01;
 constexpr uint8_t MAX7219_DISPLAY_TEST_OFF = 0x00;
+constexpr uint8_t MAX7219_DISPLAY_TEST_ON = 0x01; // every LED on, whatever else is set
 constexpr uint8_t MAX7219_INTENSITY_MAX = 0x0F;
 
 constexpr uint16_t MAX7219_SIZE = 8; // each MAX7219 drives 8x8 LEDs
@@ -72,10 +73,26 @@ int Max7219Matrix::init()
         return MAX7219_MATRIX_NOT_READY;
     }
 
+#if ( CONFIG_LED_MATRIX_LAMP_TEST_MS > 0 )
+    // Light every LED for a moment, like a lamp test. Display test mode
+    // overrides shutdown and every other setting, so if the LEDs stay dark
+    // now, the signals or power aren't reaching the display.
+    int ret = writeAll( MAX7219_REG_DISPLAY_TEST, MAX7219_DISPLAY_TEST_ON );
+    if( ret != 0 )
+    {
+        logWriteResult( ret );
+        return MAX7219_MATRIX_WRITE_FAILED;
+    }
+    LOG_INF( "MAX7219 lamp test: all LEDs should be on for %d ms", CONFIG_LED_MATRIX_LAMP_TEST_MS );
+    k_msleep( CONFIG_LED_MATRIX_LAMP_TEST_MS );
+#else
+    int ret = 0;
+#endif
+
     // Start from a dark display rather than whatever the LEDs last showed.
-    // show() sends the setup first.
+    // show() sends the setup first, which also ends the lamp test.
     const matrix_frame_t blank{};
-    int ret = show( blank );
+    ret = show( blank );
     if( ret != MAX7219_MATRIX_OK )
     {
         return ret;

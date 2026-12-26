@@ -39,9 +39,10 @@ LED matrix options:
 - `CONFIG_LED_MATRIX` — show readings on the MAX7219 LED matrix (default on when the board's overlay has the display)
 - `CONFIG_LED_MATRIX_SCROLL_STEP_MS` — milliseconds per one-column scroll step; lower is faster (default `35`)
 - `CONFIG_LED_MATRIX_HEADLINE_HOLD_MS` — how long the temperature is held still before each scroll (default `3000`)
+- `CONFIG_LED_MATRIX_LAMP_TEST_MS` — milliseconds every LED is lit at startup, to check the wiring (default `2000`, `0` skips it)
 - `CONFIG_LED_MATRIX_ROTATE_180` — set if the display is mounted upside down (default off)
 
-Brightness is the `intensity` property (0 to 15, default `2`) of the `max7219` node in the board overlay.
+Brightness is the `intensity` property (0 to 15, default `4`) of the `max7219` node in the board overlay.
 
 WiFi options (nRF7002DK only, see [boards/nrf7002dk_nrf5340_cpuapp.conf](boards/nrf7002dk_nrf5340_cpuapp.conf)):
 
@@ -61,7 +62,7 @@ MQTT options (nRF7002DK only):
 
 ## LED matrix
 
-A MAX7219 4-in-1 module (four chained 8x8 modules, 32x8 LEDs) shows the readings. Each round holds the temperature still in the middle for 3 seconds, then scrolls a ticker from right to left, each reading behind a small picture:
+A MAX7219 4-in-1 module (four chained 8x8 modules, 32x8 LEDs) shows the readings. At startup every LED lights for 2 seconds as a lamp test; if they stay dark then, check the wiring and power. Each round holds the temperature still in the middle for 3 seconds, then scrolls a ticker from right to left, each reading behind a small picture:
 
 `[thermometer] 24.3°C   [droplet] 51% RH   [gauge] 1011 hPa   [leaf] AIR GOOD  VOC 100  NOx 1`
 

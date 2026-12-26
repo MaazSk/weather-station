@@ -34,6 +34,8 @@
         group1 {
             psels = <NRF_PSEL(SPIM_SCK, 0, 13)>,
                     <NRF_PSEL(SPIM_MOSI, 0, 11)>;
+            // High drive, so the edges stay sharp through a level shifter.
+            nordic,drive-mode = <NRF_DRIVE_H0H1>;
         };
     };
     led_matrix_spi_sleep: led_matrix_spi_sleep {
@@ -55,7 +57,7 @@
         reg = <0>;
         spi-max-frequency = <500000>;
         num-cascading = <4>;
-        intensity = <2>;
+        intensity = <4>;
         scan-limit = <7>;
     };
 };
